@@ -6,29 +6,32 @@
         xmlns:local="clr-namespace:KatalogOkienkowy"
         mc:Ignorable="d"
         Title="Katalog Okienkowy" Height="600" Width="800">
-   
+
     <Grid Margin="10">
-       
+
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
-      
+
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="300" />
         </Grid.ColumnDefinitions>
-        
+
         <TextBlock Grid.Row="0" Grid.Column="0" 
+                   x:Name="TextBlockKatalog"
             Text="Katalog produktów"
             FontSize="24" 
             FontWeight="Bold" />
-       
-        <Button Grid.Row="0" Grid.Column="1" 
+
+        <Button Grid.Row="0" Grid.Column="1"
+                x:Name="PrzyciskOdswiez"
                 Content="Odśwież" Margin="0 10"/>
-        
+
         <TextBlock Grid.Row="1" Grid.Column="0"
+                   x:Name="TextBlockListaProduktow"
                    Text="Tu pojawi się lista produktów"
                    FontSize="18"/>
         <Grid Grid.Row="1" Grid.Column="1">
@@ -47,27 +50,26 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <TextBlock Grid.Row="0" Grid.Column="0" Text="Nazwa produktu:" VerticalAlignment="Center"/>
+            <TextBlock x:Name="EtykietaNazwaProduktu" Grid.Row="0" Grid.Column="0" Text="Nazwa produktu:" VerticalAlignment="Center"/>
             <TextBox x:Name="TextBoxNazwaProduktu" Grid.Column="1" Margin="0 10"/>
 
 
-            <TextBlock Grid.Row="1" Grid.Column="0" Text="Cena:" VerticalAlignment="Center"/>
+            <TextBlock x:Name="EtykietaCenaProduktu" Grid.Row="1" Grid.Column="0" Text="Cena:" VerticalAlignment="Center"/>
             <TextBox x:Name="TextBoxCenaProduktu" Grid.Row="1" Grid.Column="1" Margin="0 10"/>
 
 
-            <TextBlock Grid.Row="2" Grid.Column="0" Text="Ilość:" VerticalAlignment="Center"/>
+            <TextBlock x:Name="EtykietaIloscProduktu" Grid.Row="2" Grid.Column="0" Text="Ilość:" VerticalAlignment="Center"/>
             <TextBox x:Name="TextBoxIloscProduktu" Grid.Row="2" Grid.Column="1" Margin="0 10"/>
 
 
-            <TextBlock Grid.Row="3" Grid.Column="0" 
-                       Text="Kategoria:" VerticalAlignment="Center"/>
+            <TextBlock x:Name="EtykietaKategoriaProduktu" Grid.Row="3" Grid.Column="0" Text="Kategoria:" VerticalAlignment="Center"/>
             <ComboBox x:Name="ComboBoxKategoriaProduktu" Grid.Row="3" Grid.Column="1" Margin="0 10">
                 <ComboBoxItem Content="Kategoria 1"/>
                 <ComboBoxItem Content="Kategoria 2"/>
                 <ComboBoxItem Content="Kategoria 3"/>
             </ComboBox>
 
-            <!-- dostepnosc produktu -->
+            
             <CheckBox x:Name="CheckBoxDostepnosc" Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" Margin="0 10" 
                       Content="Produkt dostępny" HorizontalAlignment="Center" VerticalAlignment="Center"/>
 
@@ -90,55 +92,25 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
-            <StackPanel Grid.Row="0" Grid.Column="0">
+
+            <StackPanel Grid.Row="0" Grid.Column="0"
+            Orientation="Horizontal">
                 <TextBlock Text="Produktów: "
-                            FontSize="14" FontWeight="Bold" />
-                <TextBlock x:Name="EtykietaLiczbaProduktow" Text="0" FontSize="14" />
+               FontSize="14" FontWeight="Bold"/>
+                <TextBlock x:Name="EtykietaLiczbaProduktow"
+               Text="0" FontSize="14"/>
             </StackPanel>
-            <StackPanel Grid.Row="0" Grid.Column="1">
+
+            <StackPanel Grid.Row="0" Grid.Column="1"
+            Orientation="Horizontal">
                 <TextBlock Text="Łączna wartość: "
-                            FontSize="14" FontWeight="Bold" />
-                <TextBlock x:Name="EtykietaWartoscMagazynu" 
-                           Text="0" 
-                           FontSize="14"/>
+               FontSize="14" FontWeight="Bold"/>
+                <TextBlock x:Name="EtykietaWartoscMagazynu"
+               Text="0" FontSize="14"/>
             </StackPanel>
+
             <Button x:Name="PrzyciskUsun" Grid.Row="0" Grid.Column="2" Content="Usuń" Margin="0 0 5 0"/>
             <Button x:Name="PrzyciskZamknij" Grid.Row="0" Grid.Column="3" Content="Zamknij" Margin="5 0 0 0"/>
         </Grid>
     </Grid>
-    <!-- stary layout
-    <StackPanel Margin="20" x:Name="GlownyStackPanel">
-        
-        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-            
-        </StackPanel>
-        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-            
-        </StackPanel>
-        
-        <Button HorizontalAlignment="Center" Padding="5">
-            <StackPanel Orientation="Horizontal">
-                <Image Source="pack://application:,,,/Images/plus.png" Width="16" Height="16" Margin="0,0,5,0" />
-                <TextBlock Text="Dodaj produkt" 
-                       FontSize="16" 
-                       FontWeight="Bold" />
-            </StackPanel>
-        </Button>
-        
-        <Grid>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
-            </Grid.RowDefinitions>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-            <Button Grid.Row="0" Grid.Column="0" Content="Przycisk 1" Margin="5" />
-            <Button Grid.Row="0" Grid.Column="1" Content="Przycisk 2" Margin="5" />
-            <Button Grid.Row="1" Grid.Column="0" Content="Przycisk 3" Margin="5" />
-            <Button Grid.Row="1" Grid.Column="1" Content="Przycisk 4" Margin="5" />
-        </Grid>
-    </StackPanel>
-    stary layout -->
 </Window>
