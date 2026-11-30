@@ -48,10 +48,22 @@ namespace KatalogOkienkowy
 
         private void PrzyciskUsun_Click(object sender, RoutedEventArgs e)
         {
+
             if (produkty.Count > 0)
             {
+                
+                MessageBoxResult result = MessageBox.Show($"Czy na pewno chcesz usunąć produkt: {produkty[produkty.Count - 1].Nazwa}?", 
+                    "Potwierdzenie usunięcia", 
+                    MessageBoxButton.YesNo, MessageBoxImage.Question);
+
                 produkty.RemoveAt(produkty.Count - 1); // usuń ostatni produkt z listy
                 AktualizujStatystyki();
+            }
+
+            else
+            {
+                MessageBox.Show("Brak produktów do usunięcia.", "Informacja", MessageBoxButton.OK, MessageBoxImage.Information);
+                PrzyciskUsun.IsEnabled = false;
             }
         }
 
