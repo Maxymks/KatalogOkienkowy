@@ -16,12 +16,13 @@ namespace KatalogOkienkowy
     /// </summary>
     public partial class MainWindow : Window
     {
+        private List<Produkt> produkty;
         public MainWindow()
         {
             InitializeComponent();
 
             //stwórz listę kilku produktów - części komputerowych
-            List<Produkt> produkty = new List<Produkt>
+            produkty = new List<Produkt>
             {
                 new Produkt("Procesor Intel Core i9", 1500.00, "Procesory", 10),
                 new Produkt("Karta graficzna NVIDIA GeForce RTX 3080", 4000.00, "Karty graficzne", 5),
@@ -30,8 +31,38 @@ namespace KatalogOkienkowy
                 new Produkt("Dysk SSD Samsung 970 EVO Plus 1TB", 600.00, "Dyski SSD", 15)
             };
 
+            //EtykietaLiczbaProduktow.Text = $"Liczba produktów: {produkty.Count}";
+            //EtykietaWartoscMagazynu.Text = $"Wartość magazynu: {Produkt.ObliczWartoscMagazynu(produkty):f2} zł";
+            AktualizujStatystyki();
+        }
+        private void AktualizujStatystyki()
+        {
+
             EtykietaLiczbaProduktow.Text = $"Liczba produktów: {produkty.Count}";
             EtykietaWartoscMagazynu.Text = $"Wartość magazynu: {Produkt.ObliczWartoscMagazynu(produkty):f2} zł";
         }
+        private void PrzyciskZamknij_Click(object sender, RoutedEventArgs e)
+        {
+            Close();
+        }
+
+        private void PrzyciskUsun_Click(object sender, RoutedEventArgs e)
+        {
+            if (produkty.Count > 0)
+            {
+                produkty.RemoveAt(produkty.Count - 1); // usuń ostatni produkt z listy
+                AktualizujStatystyki();
+            }
+        }
+
+        private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
+        {
+            //MessageBox.Show("Zamknąć katalog?", "Zamykanie katalogu", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            MessageBoxResult result = MessageBox.Show("Zamknąć katalog?", "Zamykanie katalogu",
+                MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (result == MessageBoxResult.No) {
+                e.Cancel = true;
+            }
+        } 
     }
 }
