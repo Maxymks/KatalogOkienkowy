@@ -47,6 +47,7 @@ namespace KatalogOkienkowy
         public string Kategoria { get; set; }
         public int Ilosc { get; private set; } // ilość nie może być zmieniana z zewnątrz, tylko w konstruktorze lub metodach klasy}
 
+        public bool Dostepny { get; set; } // dostępność produktu - można ustawić z zewnątrz
         // właściwość wyliczana - nie przechowujemy tego tylko liczymy na żywo
         public double WartoscMagazynu
         {

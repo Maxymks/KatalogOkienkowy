@@ -34,47 +34,183 @@ namespace KatalogOkienkowy
             //EtykietaLiczbaProduktow.Text = $"Liczba produktów: {produkty.Count}";
             //EtykietaWartoscMagazynu.Text = $"Wartość magazynu: {Produkt.ObliczWartoscMagazynu(produkty):f2} zł";
             AktualizujStatystyki();
+            PrzyciskDodaj.IsEnabled = false;
         }
         private void AktualizujStatystyki()
         {
 
             EtykietaLiczbaProduktow.Text = $"Liczba produktów: {produkty.Count}";
             EtykietaWartoscMagazynu.Text = $"Wartość magazynu: {Produkt.ObliczWartoscMagazynu(produkty):f2} zł";
+            PrzyciskUsun.IsEnabled = produkty.Count > 0;    
         }
         private void PrzyciskZamknij_Click(object sender, RoutedEventArgs e)
         {
             Close();
         }
 
-        private void PrzyciskUsun_Click(object sender, RoutedEventArgs e)
+        private void UsunProdukt(object sender, RoutedEventArgs e)
         {
-
-            if (produkty.Count > 0)
-            {
-                
-                MessageBoxResult result = MessageBox.Show($"Czy na pewno chcesz usunąć produkt: {produkty[produkty.Count - 1].Nazwa}?", 
-                    "Potwierdzenie usunięcia", 
-                    MessageBoxButton.YesNo, MessageBoxImage.Question);
-
-                produkty.RemoveAt(produkty.Count - 1); // usuń ostatni produkt z listy
-                AktualizujStatystyki();
-            }
-
-            else
+            //ZAD1. jeżeli nie ma czego usuwac to wyświetl komunikat w postaci okna modalnego
+            // z messageboximage.information i return z metody
+            if (produkty.Count == 0)
             {
                 MessageBox.Show("Brak produktów do usunięcia.", "Informacja", MessageBoxButton.OK, MessageBoxImage.Information);
-                PrzyciskUsun.IsEnabled = false;
+                return;
+            }
+            if (produkty.Count > 0)
+            {
+                //ZAD2. wyswietl nazwe produktu w oknie modalnym z zapytaniem czy na pewno usunąć produkt
+                MessageBoxResult result = MessageBox.Show($"Czy na pewno chcesz usunąć produkt '{produkty[produkty.Count - 1].Nazwa}'?",
+                                                          "Usuwanie produktu",
+                                                          MessageBoxButton.YesNo,
+                                                          MessageBoxImage.Question);
+                if (result == MessageBoxResult.Yes)
+                {
+                    produkty.RemoveAt(produkty.Count - 1); // Usuwa ostatni produkt z listy
+                    AktualizujStatystyki(); // Aktualizuje statystyki po usunięciu produktu
+                }
+            }
+            //ZAD3. przy pustej liście wyłącz przycisk "Usuń produkt" (przycisk UsunProdukt) -
+            //w tym celu ustaw właściwość IsEnabled na false
+            if (produkty.Count == 0)
+            {
+                PrzyciskUsun.IsEnabled = false; // Wyłącza przycisk "Usuń produkt"
             }
         }
 
-        private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
+        private void ZamykanieOkna(object sender, System.ComponentModel.CancelEventArgs e)
         {
-            //MessageBox.Show("Zamknąć katalog?", "Zamykanie katalogu", MessageBoxButton.YesNo, MessageBoxImage.Question);
-            MessageBoxResult result = MessageBox.Show("Zamknąć katalog?", "Zamykanie katalogu",
-                MessageBoxButton.YesNo, MessageBoxImage.Question);
-            if (result == MessageBoxResult.No) {
-                e.Cancel = true;
+            // to tylko wyświetli okienko ale nie zrobi nic z informacją zwrotną
+            //MessageBox.Show("Zamknąć katalog?", "Zamykanie", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            //to samo ale odbieramy wynik
+            MessageBoxResult result = MessageBox.Show("Zamknąć katalog?",
+                                                    "Zamykanie",
+                                                    MessageBoxButton.YesNo,
+                                                    MessageBoxImage.Question);
+            //jeśli kliknięto "Nie" to anulujemy zamykanie okna
+            if (result == MessageBoxResult.No)
+            {
+                e.Cancel = true; //zdarzenie zamykania okna zostaje anulowane
             }
-        } 
+        }
+
+        private void NowyProduktZmianaKategorii(object sender, SelectionChangedEventArgs e)
+        {
+            //ponieważ combobox zawiera obiekty typu ComboBoxItem,
+            //a nie stringi, to trzeba pobrać właściwość Content z wybranego elementu
+            //jeżeli w combobox nic nie wybrano to SelectedItem będzie null, więc trzeba to sprawdzić
+            if (ComboBoxKategoriaProduktu.SelectedItem is ComboBoxItem wybranaPozycja)
+            {
+                string wybranaKategoria = wybranaPozycja.Content.ToString() ?? "Bez kategorii";
+                GenerujPodglad();
+            }
+        }
+
+        private void ZmianaDostepnosci(object sender, RoutedEventArgs e)
+        {
+            if (CheckBoxDostepnoscProduktu.IsChecked == true)
+            {
+                CheckBoxDostepnoscProduktu.Content = "Produkt dostępny";
+            }
+            else
+            {
+                CheckBoxDostepnoscProduktu.Content = "Produkt niedostępny";
+            }
+            GenerujPodglad();
+        }
+        private void ZmianaTekstu(object sender, TextChangedEventArgs e)
+        {
+            //najpierw identyfikujemy ktore z trzech pól wysłało zdarzenie TextChanged
+            TextBox pole = (TextBox)sender;
+
+            if (pole == TextBoxNazwaProduktu)
+            {
+                //sprawdzamy czy pole nie jest puste
+                bool poprawneDane = !string.IsNullOrWhiteSpace(pole.Text);
+                //zmień kolor pola w zależności od poprawności danych
+                pole.Background = poprawneDane ? Brushes.White : Brushes.MistyRose;
+
+            }
+            if (pole == TextBoxCenaProduktu || pole == TextBoxIloscProduktu)
+            {
+                //sprawdzamy poprawność liczbową wprowadzonych danych
+                bool poprawneDane = true;
+                //jeżeli pole jest puste to też uznajemy że dane są niepoprawne
+                if (pole.Text == "")
+                {
+                    poprawneDane = false;
+                }
+                if (double.TryParse(pole.Text, out double wynik))
+                {
+                    if (wynik < 0)
+                    {
+                        poprawneDane = false; //jeżeli pole zawiera liczbę ujemną to uznajemy że dane są niepoprawne
+                    }
+                }
+                else
+                {
+                    poprawneDane = false; //jeżeli pole nie zawiera poprawnej liczby to też uznajemy że dane są niepoprawne
+                }
+                //zmień kolor pola w zależności od poprawności danych
+                pole.Background = poprawneDane ? Brushes.White : Brushes.MistyRose;
+
+            }
+            if (TextBoxNazwaProduktu.Background == Brushes.White &&
+               TextBoxCenaProduktu.Background == Brushes.White &&
+               TextBoxIloscProduktu.Background == Brushes.White)
+            {
+                PrzyciskDodaj.IsEnabled = true; //jeżeli wszystkie pola są poprawne to włącz przycisk "Dodaj produkt"
+            }
+            else
+            {
+                PrzyciskDodaj.IsEnabled = false; //jeżeli którekolwiek pole jest niepoprawne to wyłącz przycisk "Dodaj produkt"
+            }
+            GenerujPodglad(); //generujemy podgląd produktu na bieżąco przy każdej zmianie w polach tekstowych
+        }
+        public void GenerujPodglad()
+        {
+            string podgladProduktu = string.Empty;
+            podgladProduktu += $"Nazwa: {TextBoxNazwaProduktu.Text},\n";
+            podgladProduktu += $"Cena: {TextBoxCenaProduktu.Text},\n";
+            podgladProduktu += $"Ilość: {TextBoxIloscProduktu.Text},\n";
+            podgladProduktu += $"Kategoria: {(ComboBoxKategoriaProduktu.SelectedItem as ComboBoxItem)?.Content},\n";
+            podgladProduktu += $"Dostępność: {(CheckBoxDostepnoscProduktu.IsChecked == true ? "Dostępny" : "Niedostępny")}";
+            EtykietaPodglad.Text = podgladProduktu;
+        }
+        public bool Dostepny { get; set; }
+
+        private void DodajProdukt(object sender, RoutedEventArgs e)
+        {
+            if(string.IsNullOrWhiteSpace(TextBoxNazwaProduktu.Text))
+            {
+                MessageBox.Show("Nazwa produktu nie może być pusta.", "Błąd", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+            string nazwa = TextBoxNazwaProduktu.Text;
+
+            if(double.TryParse(TextBoxCenaProduktu.Text, out double cena) == false || cena < 0)
+            {
+                MessageBox.Show("Cena produktu musi być liczbą dodatnią.", "Błąd", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+            
+            if (int.TryParse(TextBoxIloscProduktu.Text, out int ilosc) == false || ilosc < 0)
+            {
+                MessageBox.Show("Ilość produktu musi być liczbą nieujemną.", "Błąd", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+            //czytamy kategorie jako content z ComboBoxa
+            if(ComboBoxKategoriaProduktu.SelectedItem is not ComboBoxItem wybranaPozyvja)
+            {
+                MessageBox.Show("Nie wybrano kategorii produktu.", "Błąd", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+            string kategoria = wybranaPozyvja.Content.ToString() ?? "brak kategorii";
+            bool dostepny = CheckBoxDostepnoscProduktu.IsChecked == true;
+
+            Produkt nowyProdukt = new Produkt(nazwa, cena, kategoria, ilosc);
+            nowyProdukt.Dostepny = dostepny;
+        }
+
     }
 }
