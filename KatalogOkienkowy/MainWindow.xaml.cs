@@ -210,7 +210,26 @@ namespace KatalogOkienkowy
 
             Produkt nowyProdukt = new Produkt(nazwa, cena, kategoria, ilosc);
             nowyProdukt.Dostepny = dostepny;
-        }
 
+            produkty.Add(nowyProdukt);
+            AktualizujStatystyki();
+            WyczyscFormularz(sender, e);
+        }
+        private void WyczyscFormularz(object sender, RoutedEventArgs e)
+        {
+            TextBoxNazwaProduktu.Clear();
+            TextBoxCenaProduktu.Clear();
+            TextBoxIloscProduktu.Clear();
+            ComboBoxKategoriaProduktu.SelectedIndex = -1; // Resetuje wybór kategorii
+            CheckBoxDostepnoscProduktu.IsChecked = false; // Resetuje dostępność
+            EtykietaPodglad.Text = string.Empty; // Czyści podgląd produktu
+            PrzyciskDodaj.IsEnabled = false; // Wyłącza przycisk "Dodaj produkt"
+            TextBoxNazwaProduktu.Focus(); // Ustawia fokus na polu nazwy produktu
+        }
+        // kliknięcie "Odśwież" - ponownie liczymy liczbę produktów i wartość magazynu
+        private void OdswiezStatystyki(object sender, RoutedEventArgs e)
+        {
+            AktualizujStatystyki();
+        }
     }
 }
